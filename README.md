@@ -64,13 +64,3 @@ A working User_Setup.h configuration for the TFT_eSPI library
 is provided in this repository.
 
 ⸻
-
-Project Status
-
-⚠️ Project archived due to hardware constraints
-
-The project was intentionally stopped after the failure of the ESP32-CYD board used in the original hardware setup.
-The project is considered finished in its current form and is planned to be reimplemented and 
-continued on an STM32-based platform, with a properly matched display and power architecture.
-
-⸻
