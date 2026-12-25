@@ -20,13 +20,13 @@ uint32_t lastBoostUpdate = 0;
 uint32_t lastVoltageUpdate = 0;
 
 void invalidateVehicleReadings() {
-    uiData.coolantTemp = {};
-    uiData.oilTemp = {};
-    uiData.intakeTemp = {};
-    uiData.boost = {};
-    uiData.dpfPressure = {};
-    uiData.oilPressure = {};
-    uiData.railPressure = {};
+    uiData.coolantTempC = {};
+    uiData.oilTempC = {};
+    uiData.intakeTempC = {};
+    uiData.boostBar = {};
+    uiData.dpfPressureHpa = {};
+    uiData.oilPressureBar = {};
+    uiData.railPressureBar = {};
     uiData.rpm = {};
     uiData.vehicleVoltage = {};
 }
@@ -39,13 +39,13 @@ void readTemperatures(uint32_t now) {
 
     sendOBDCommand("0105");
     const int coolant = parseCoolantTemp(cleanResp(readELM327()));
-    uiData.coolantTemp = coolant >= -40 && coolant <= 200
+    uiData.coolantTempC = coolant >= -40 && coolant <= 200
         ? UiReading{static_cast<float>(coolant), true}
         : UiReading{};
 
     sendOBDCommand(isBMW ? "2C100458" : "015C");
     const float oil = parseOilTemp(cleanResp(readELM327()));
-    uiData.oilTemp = oil >= -40.0f && oil <= 200.0f
+    uiData.oilTempC = oil >= -40.0f && oil <= 200.0f
         ? UiReading{oil, true}
         : UiReading{};
 }
@@ -61,7 +61,7 @@ void readBoost(uint32_t now) {
     sendOBDCommand("0133");
     const float barometricPressure = parseBARO(cleanResp(readELM327()));
     const float boost = (map - barometricPressure) / 100.0f;
-    uiData.boost = map > 0.0f && barometricPressure > 0.0f &&
+    uiData.boostBar = map > 0.0f && barometricPressure > 0.0f &&
                    boost >= 0.0f && boost <= 10.0f
         ? UiReading{boost, true}
         : UiReading{};
@@ -84,7 +84,7 @@ void readVehicleVoltage(uint32_t now) {
 
 void setup() {
     Serial.begin(115200);
-    uiData.espBatteryPercent = ESP_BATTERY_PLACEHOLDER_PERCENT;
+    uiData.batteryPercent = ESP_BATTERY_PLACEHOLDER_PERCENT;
     uiViewInit();
     uiViewLoop();
     elmBegin();
