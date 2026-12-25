@@ -1,7 +1,7 @@
-ESP32 OBD-II TFT Display
+ESP32 OBD-II LVGL Display
 
 A compact OBD-II data display system designed to show real-time vehicle diagnostics
-on a TFT screen. The project communicates with the vehicle via an ELM327 Bluetooth
+on an LVGL interface on the CYD TFT screen. The project communicates with the vehicle via an ELM327 Bluetooth
 adapter and displays selected engine parameters.
 
 ⸻
@@ -9,7 +9,7 @@ adapter and displays selected engine parameters.
 Features
 
 	•	Real-time OBD-II data acquisition via Bluetooth (ELM327)
-	•	TFT-based data visualization (ESP32-CYD / external TFT during experiments)
+	•	LVGL-based, three-page data visualization on ESP32-CYD
 	•	Standard OBD-II PIDs (limited subset)
 	•	BMW-specific extended PIDs
 	•	Tested on BMW E87 118d
@@ -19,7 +19,8 @@ Displayed parameters include:
 	•	Engine coolant temperature
 	•	Engine oil temperature
 	•	Manifold absolute pressure (boost estimation)
-	•	Battery voltage
+	•	Vehicle battery voltage
+	•	ELM327 connection status and a placeholder ESP32 battery percentage
 
 ⸻
 
@@ -58,9 +59,9 @@ If you plan to use this project with another engine type, PID definitions and pa
 
 ⸻
 
-TFT Configuration Note
+Display Configuration Note
 
-A working User_Setup.h configuration for the TFT_eSPI library
-is provided in this repository.
+LVGL renders through TFT_eSPI using the CYD display setup in `include/User_Setup.h`.
+Readings that are not implemented yet remain blank in the UI until their PIDs are added.
 
 ⸻
