@@ -22,6 +22,11 @@
 // User defined information reported by "Read_User_Setup" test & diagnostics example
 #define USER_SETUP_INFO "User_Setup"
 
+// After changing this file, clean before building or uploading:
+// pio run -t clean, then pio run -e esp32dev (or the upload target).
+// This header is force-included, so incremental builds may retain stale
+// TFT_eSPI objects after setup changes.
+
 // Define to disable all #warnings in library (can be put in User_Setup_Select.h)
 //#define DISABLE_ALL_LIBRARY_WARNINGS
 
@@ -54,7 +59,7 @@
 
 // Only define one driver, the other ones must be commented out
 //#define ILI9341_DRIVER       // Generic driver for common displays
-#define ILI9341_2_DRIVER     // Alternative ILI9341 driver, see https://github.com/Bodmer/TFT_eSPI/issues/1172
+#define ILI9341_2_DRIVER  // this panel: ST7789 init blew the image out to white
 //#define ST7735_DRIVER      // Define additional parameters below for this display
 //#define ILI9163_DRIVER     // Define additional parameters below for this display
 //#define S6D02A1_DRIVER
@@ -63,7 +68,7 @@
 //#define ILI9481_DRIVER
 //#define ILI9486_DRIVER
 //#define ILI9488_DRIVER     // WARNING: Do not connect ILI9488 display SDO to MISO if other devices share the SPI bus (TFT SDO does NOT tristate when CS is high)
-//#define ST7789_DRIVER      // Full configuration option, define additional parameters below for this display
+//#define ST7789_DRIVER  // tried: washed the panel to all-white (gamma mismatch)
 //#define ST7789_2_DRIVER    // Minimal configuration option, define additional parameters below for this display
 //#define R61581_DRIVER
 //#define RM68140_DRIVER
@@ -85,7 +90,7 @@
 // Try ONE option at a time to find the correct colour order for your display
 
 //  #define TFT_RGB_ORDER TFT_RGB  // Colour order Red-Green-Blue
-//  #define TFT_RGB_ORDER TFT_BGR  // Colour order Blue-Green-Red
+ #define TFT_RGB_ORDER TFT_BGR  // this panel: red was rendering blue with RGB order
 
 // For M5Stack ESP32 module with integrated ILI9341 display ONLY, remove // in line below
 
@@ -123,7 +128,7 @@
 // If colours are inverted (white shows as black) then uncomment one of the next
 // 2 lines try both options, one of the options should correct the inversion.
 
- #define TFT_INVERSION_ON
+ #define TFT_INVERSION_ON  // verified on-device (with setSwapBytes(true) in ui_view.cpp)
 // #define TFT_INVERSION_OFF
 
 
@@ -222,7 +227,9 @@
 //#define TFT_RST   4  // Reset pin (could connect to RST pin)
 #define TFT_RST  -1  // Set TFT_RST to -1 if display RESET is connected to ESP32 board RST
 
-#define TOUCH_CS 33     // Chip select pin (T_CS) of touch screen
+//#define TOUCH_CS 33  // Do NOT enable TFT_eSPI touch on the CYD: its
+// XPT2046 is not on the display bus (separate CLK 25 / MOSI 32 /
+// MISO 39 / CS 33). Touch is driven in src/ui_view.cpp instead.
 
 // For ESP32 Dev board (only tested with GC9A01 display)
 // The hardware SPI can be mapped to any pins

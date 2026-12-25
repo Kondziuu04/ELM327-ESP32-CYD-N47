@@ -121,14 +121,14 @@ static void setMetric(lv_obj_t* label,
 static void createHeader(lv_obj_t* parent) {
     for (int i = 0; i < 3; ++i) {
         rpmLeds[i] = lv_obj_create(parent);
-        lv_obj_set_pos(rpmLeds[i], 29 + i * 15, 17);
+        lv_obj_set_pos(rpmLeds[i], 19 + i * 15, 17);
         lv_obj_set_size(rpmLeds[i], 9, 9);
         lv_obj_set_style_radius(rpmLeds[i], LV_RADIUS_CIRCLE, 0);
         lv_obj_set_style_border_width(rpmLeds[i], 0, 0);
         lv_obj_clear_flag(rpmLeds[i], LV_OBJ_FLAG_SCROLLABLE);
 
         rpmLeds[i + 3] = lv_obj_create(parent);
-        lv_obj_set_pos(rpmLeds[i + 3], 278 + i * 15, 17);
+        lv_obj_set_pos(rpmLeds[i + 3], 268 + i * 15, 17);
         lv_obj_set_size(rpmLeds[i + 3], 9, 9);
         lv_obj_set_style_radius(rpmLeds[i + 3], LV_RADIUS_CIRCLE, 0);
         lv_obj_set_style_border_width(rpmLeds[i + 3], 0, 0);
@@ -136,8 +136,8 @@ static void createHeader(lv_obj_t* parent) {
     }
 
     lv_obj_t* banner = lv_obj_create(parent);
-    lv_obj_set_pos(banner, 80, 5);
-    lv_obj_set_size(banner, 160, 34);
+    lv_obj_set_pos(banner, 70, 5);
+    lv_obj_set_size(banner, 180, 34);
     lv_obj_set_style_bg_color(banner, lv_color_hex(COL_SHIFT), 0);
     lv_obj_set_style_bg_opa(banner, LV_OPA_COVER, 0);
     lv_obj_set_style_border_width(banner, 0, 0);
@@ -158,6 +158,7 @@ static void createHeader(lv_obj_t* parent) {
     lv_obj_set_pos(divider, 7, 45);
     lv_obj_set_size(divider, SCREEN_W - 14, 1);
     lv_obj_set_style_bg_color(divider, lv_color_hex(COL_STROKE), 0);
+    lv_obj_set_style_bg_opa(divider, LV_OPA_COVER, 0);
     lv_obj_set_style_border_width(divider, 0, 0);
     lv_obj_set_style_pad_all(divider, 0, 0);
     lv_obj_clear_flag(divider, LV_OBJ_FLAG_SCROLLABLE);
@@ -204,6 +205,7 @@ static void createMetric(lv_obj_t* parent,
 
 void uiSportViewCreate(lv_obj_t* parent) {
     lv_obj_set_style_bg_color(parent, lv_color_hex(COL_BG), 0);
+    lv_obj_set_style_bg_opa(parent, LV_OPA_COVER, 0);
     lv_obj_clear_flag(parent, LV_OBJ_FLAG_SCROLLABLE);
 
     createHeader(parent);
@@ -228,6 +230,7 @@ void uiSportViewCreate(lv_obj_t* parent) {
     lv_obj_set_pos(verticalDivider, 159, 49);
     lv_obj_set_size(verticalDivider, 1, 163);
     lv_obj_set_style_bg_color(verticalDivider, lv_color_hex(COL_STROKE), 0);
+    lv_obj_set_style_bg_opa(verticalDivider, LV_OPA_COVER, 0);
     lv_obj_set_style_border_width(verticalDivider, 0, 0);
     lv_obj_set_style_pad_all(verticalDivider, 0, 0);
     lv_obj_clear_flag(verticalDivider, LV_OBJ_FLAG_SCROLLABLE);
@@ -236,6 +239,7 @@ void uiSportViewCreate(lv_obj_t* parent) {
     lv_obj_set_pos(horizontalDivider, 7, 130);
     lv_obj_set_size(horizontalDivider, SCREEN_W - 14, 1);
     lv_obj_set_style_bg_color(horizontalDivider, lv_color_hex(COL_STROKE), 0);
+    lv_obj_set_style_bg_opa(horizontalDivider, LV_OPA_COVER, 0);
     lv_obj_set_style_border_width(horizontalDivider, 0, 0);
     lv_obj_set_style_pad_all(horizontalDivider, 0, 0);
     lv_obj_clear_flag(horizontalDivider, LV_OBJ_FLAG_SCROLLABLE);

@@ -7,6 +7,7 @@
 
 #include <lvgl.h>
 #include <TFT_eSPI.h>
+#include <SPI.h>
 
 using namespace ui_theme;
 
@@ -26,6 +27,16 @@ static lv_color_t drawPixels[SCREEN_W * 20];
 static lv_disp_drv_t displayDriver;
 static lv_indev_drv_t touchDriver;
 
+static constexpr uint8_t TOUCH_CLK_PIN = 25;
+static constexpr uint8_t TOUCH_MISO_PIN = 39;
+static constexpr uint8_t TOUCH_MOSI_PIN = 32;
+static constexpr uint8_t TOUCH_CS_PIN = 33;
+static constexpr uint16_t TOUCH_PRESSURE_THRESHOLD = 350;
+// TFT_eSPI uses VSPI in this configuration, so keep touch on the separate HSPI
+// controller while routing it to the CYD's dedicated XPT2046 pins.
+static SPIClass touchSpi(HSPI);
+static constexpr uint16_t touchCalibration[5] = {275, 3620, 264, 3532, 1};
+
 static void flushDisplay(lv_disp_drv_t* driver,
                          const lv_area_t* area,
                          lv_color_t* pixels) {
@@ -42,12 +53,114 @@ static void flushDisplay(lv_disp_drv_t* driver,
     lv_disp_flush_ready(driver);
 }
 
+static uint16_t readTouchRawZ() {
+    touchSpi.beginTransaction(SPISettings(2500000, MSBFIRST, SPI_MODE0));
+    digitalWrite(TOUCH_CS_PIN, LOW);
+
+    int16_t tz = 0xFFF;
+    touchSpi.transfer(0xb0);
+    tz += touchSpi.transfer16(0xc0) >> 3;
+    tz -= touchSpi.transfer16(0x00) >> 3;
+
+    digitalWrite(TOUCH_CS_PIN, HIGH);
+    touchSpi.endTransaction();
+
+    if (tz == 4095) tz = 0;
+    return static_cast<uint16_t>(tz);
+}
+
+static void readTouchRaw(uint16_t* x, uint16_t* y) {
+    uint16_t tmp;
+
+    touchSpi.beginTransaction(SPISettings(2500000, MSBFIRST, SPI_MODE0));
+    digitalWrite(TOUCH_CS_PIN, LOW);
+
+    touchSpi.transfer(0xd0);
+    touchSpi.transfer(0);
+    touchSpi.transfer(0xd0);
+    touchSpi.transfer(0);
+    touchSpi.transfer(0xd0);
+    touchSpi.transfer(0);
+    touchSpi.transfer(0xd0);
+
+    tmp = touchSpi.transfer(0);
+    tmp = tmp << 5;
+    tmp |= 0x1f & (touchSpi.transfer(0x90) >> 3);
+    *x = tmp;
+
+    touchSpi.transfer(0);
+    touchSpi.transfer(0x90);
+    touchSpi.transfer(0);
+    touchSpi.transfer(0x90);
+    touchSpi.transfer(0);
+    touchSpi.transfer(0x90);
+
+    tmp = touchSpi.transfer(0);
+    tmp = tmp << 5;
+    tmp |= 0x1f & (touchSpi.transfer(0) >> 3);
+    *y = tmp;
+
+    digitalWrite(TOUCH_CS_PIN, HIGH);
+    touchSpi.endTransaction();
+}
+
+static bool readTouchPoint(uint16_t* outX, uint16_t* outY) {
+    if (readTouchRawZ() <= TOUCH_PRESSURE_THRESHOLD) {
+        return false;
+    }
+
+    uint16_t x1, y1, x2, y2;
+    readTouchRaw(&x1, &y1);
+    delay(1);
+    if (readTouchRawZ() <= TOUCH_PRESSURE_THRESHOLD) {
+        return false;
+    }
+    readTouchRaw(&x2, &y2);
+
+    const int dx = static_cast<int>(x1) > static_cast<int>(x2)
+                       ? static_cast<int>(x1) - static_cast<int>(x2)
+                       : static_cast<int>(x2) - static_cast<int>(x1);
+    const int dy = static_cast<int>(y1) > static_cast<int>(y2)
+                       ? static_cast<int>(y1) - static_cast<int>(y2)
+                       : static_cast<int>(y2) - static_cast<int>(y1);
+    if (dx > 20 || dy > 20) {
+        return false;
+    }
+
+    const bool rotate = (touchCalibration[4] & 0x01) != 0;
+    const bool invertX = (touchCalibration[4] & 0x02) != 0;
+    const bool invertY = (touchCalibration[4] & 0x04) != 0;
+    int32_t xx;
+    int32_t yy;
+    if (!rotate) {
+        xx = (static_cast<int32_t>(x2) - touchCalibration[0]) * SCREEN_W /
+             touchCalibration[1];
+        yy = (static_cast<int32_t>(y2) - touchCalibration[2]) * SCREEN_H /
+             touchCalibration[3];
+    } else {
+        xx = (static_cast<int32_t>(y2) - touchCalibration[0]) * SCREEN_W /
+             touchCalibration[1];
+        yy = (static_cast<int32_t>(x2) - touchCalibration[2]) * SCREEN_H /
+             touchCalibration[3];
+    }
+    if (invertX) xx = SCREEN_W - xx;
+    if (invertY) yy = SCREEN_H - yy;
+    if (xx < 0) xx = 0;
+    if (yy < 0) yy = 0;
+    if (xx >= SCREEN_W) xx = SCREEN_W - 1;
+    if (yy >= SCREEN_H) yy = SCREEN_H - 1;
+
+    *outX = static_cast<uint16_t>(xx);
+    *outY = static_cast<uint16_t>(yy);
+    return true;
+}
+
 static void readTouch(lv_indev_drv_t* /*driver*/,
                       lv_indev_data_t* data) {
     uint16_t x = 0;
     uint16_t y = 0;
 
-    if (display.getTouch(&x, &y, 600)) {
+    if (readTouchPoint(&x, &y)) {
         data->state = LV_INDEV_STATE_PRESSED;
         data->point.x = static_cast<lv_coord_t>(x);
         data->point.y = static_cast<lv_coord_t>(y);
@@ -61,15 +174,13 @@ static void initDisplay() {
 
     display.begin();
     display.setRotation(1);
+    display.setSwapBytes(true);
+    display.invertDisplay(true);
 
-    uint16_t touchCalibration[5] = {
-        275,
-        3620,
-        264,
-        3532,
-        1
-    };
-    display.setTouch(touchCalibration);
+    touchSpi.begin(TOUCH_CLK_PIN, TOUCH_MISO_PIN, TOUCH_MOSI_PIN,
+                   TOUCH_CS_PIN);
+    pinMode(TOUCH_CS_PIN, OUTPUT);
+    digitalWrite(TOUCH_CS_PIN, HIGH);
 
     display.fillScreen(TFT_BLACK);
 
@@ -149,6 +260,7 @@ void uiViewInit() {
         screen,
         lv_color_hex(COL_BG),
         0);
+    lv_obj_set_style_bg_opa(screen, LV_OPA_COVER, 0);
     lv_obj_clear_flag(screen, LV_OBJ_FLAG_SCROLLABLE);
 
     pages = lv_tileview_create(screen);
@@ -158,6 +270,7 @@ void uiViewInit() {
         pages,
         lv_color_hex(COL_BG),
         0);
+    lv_obj_set_style_bg_opa(pages, LV_OPA_COVER, 0);
     lv_obj_set_style_border_width(pages, 0, 0);
     lv_obj_set_style_pad_all(pages, 0, 0);
 
@@ -184,14 +297,17 @@ void uiViewInit() {
         homePage,
         lv_color_hex(COL_BG),
         0);
+    lv_obj_set_style_bg_opa(homePage, LV_OPA_COVER, 0);
     lv_obj_set_style_bg_color(
         sportPage,
         lv_color_hex(COL_BG),
         0);
+    lv_obj_set_style_bg_opa(sportPage, LV_OPA_COVER, 0);
     lv_obj_set_style_bg_color(
         settingsPage,
         lv_color_hex(COL_BG),
         0);
+    lv_obj_set_style_bg_opa(settingsPage, LV_OPA_COVER, 0);
 
     uiStatusBarCreate(homePage);
     uiEngineViewCreate(homePage);

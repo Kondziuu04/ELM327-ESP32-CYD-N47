@@ -43,6 +43,7 @@ static lv_obj_t* createCard(lv_obj_t* parent,
     lv_obj_set_pos(card, x, y);
     lv_obj_set_size(card, width, 42);
     lv_obj_set_style_bg_color(card, lv_color_hex(COL_CARD), 0);
+    lv_obj_set_style_bg_opa(card, LV_OPA_COVER, 0);
     lv_obj_set_style_border_color(card, lv_color_hex(COL_STROKE), 0);
     lv_obj_set_style_border_width(card, 1, 0);
     lv_obj_set_style_radius(card, 8, 0);

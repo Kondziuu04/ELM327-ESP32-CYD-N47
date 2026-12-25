@@ -62,6 +62,7 @@ static void updateModeButtons() {
             modeButtons[i],
             lv_color_hex(active ? COL_ACCENT : COL_SURFACE),
             0);
+        lv_obj_set_style_bg_opa(modeButtons[i], LV_OPA_COVER, 0);
 
         lv_obj_set_style_text_color(
             modeLabels[i],
@@ -140,6 +141,7 @@ static lv_obj_t* createButton(lv_obj_t* parent,
     lv_obj_set_pos(button, x, y);
     lv_obj_set_size(button, width, height);
     lv_obj_set_style_bg_color(button, lv_color_hex(backgroundColor), 0);
+    lv_obj_set_style_bg_opa(button, LV_OPA_COVER, 0);
     lv_obj_set_style_border_color(button, lv_color_hex(COL_STROKE), 0);
     lv_obj_set_style_border_width(button, 1, 0);
     lv_obj_set_style_radius(button, 7, 0);
@@ -183,6 +185,7 @@ static void createModeButton(lv_obj_t* parent,
 
 void uiSettingsViewCreate(lv_obj_t* parent) {
     lv_obj_set_style_bg_color(parent, lv_color_hex(COL_BG), 0);
+    lv_obj_set_style_bg_opa(parent, LV_OPA_COVER, 0);
     lv_obj_clear_flag(parent, LV_OBJ_FLAG_SCROLLABLE);
 
     createLabel(
@@ -200,6 +203,7 @@ void uiSettingsViewCreate(lv_obj_t* parent) {
     lv_obj_set_pos(divider, 8, 94);
     lv_obj_set_size(divider, SCREEN_W - 16, 1);
     lv_obj_set_style_bg_color(divider, lv_color_hex(COL_STROKE), 0);
+    lv_obj_set_style_bg_opa(divider, LV_OPA_COVER, 0);
     lv_obj_set_style_border_width(divider, 0, 0);
     lv_obj_set_style_pad_all(divider, 0, 0);
     lv_obj_clear_flag(divider, LV_OBJ_FLAG_SCROLLABLE);

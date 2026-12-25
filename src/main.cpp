@@ -102,8 +102,8 @@ void loop() {
     if ((!connected || !elmInitialized) &&
         (!connectionAttempted || now - lastConnectionAttempt >= CONNECTION_RETRY_INTERVAL)) {
         connectionAttempted = true;
-        lastConnectionAttempt = now;
         elmInitialized = connectAndInit(true);
+        lastConnectionAttempt = millis();
         connected = elmIsConnected();
     }
 
