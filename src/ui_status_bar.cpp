@@ -14,6 +14,7 @@ void uiStatusBarCreate(lv_obj_t* parent) {
     lv_obj_set_pos(bar, 0, 0);
     lv_obj_set_size(bar, SCREEN_W, STATUS_BAR_H);
     lv_obj_set_style_bg_color(bar, lv_color_hex(COL_SURFACE), 0);
+    lv_obj_set_style_bg_opa(bar, LV_OPA_COVER, 0);
     lv_obj_set_style_border_color(bar, lv_color_hex(COL_STROKE), 0);
     lv_obj_set_style_border_width(bar, 1, 0);
     lv_obj_set_style_border_side(bar, LV_BORDER_SIDE_BOTTOM, 0);

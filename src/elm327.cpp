@@ -2,9 +2,18 @@
 #include <BluetoothSerial.h>
 #include "esp_bt_main.h"
 #include "esp_gap_bt_api.h"
+#include "ui_view.h"
 
 static BluetoothSerial SerialBT;
 static uint8_t elmMAC[6] = {0x00, 0x1D, 0xA5, 0x16, 0x1F, 0x40};
+
+static void pumpUi(uint32_t durationMs) {
+    const uint32_t t0 = millis();
+    while (millis() - t0 < durationMs) {
+        uiViewLoop();
+        delay(2);
+    }
+}
 
 void elmBegin() {
     if (SerialBT.begin("obdDisplay", true)) {
@@ -44,6 +53,8 @@ String readELM327(uint32_t timeoutMs) {
             }
             resp += c;
         }
+        uiViewLoop();
+        delay(2);
     }
     return resp;
 }
@@ -88,7 +99,7 @@ bool connectAndInit(const bool fullReset) {
             Serial.println("Connect!!!");
             break;
         }
-        delay(500);
+        pumpUi(500);
     }
 
     if (!connected) {
@@ -96,7 +107,7 @@ bool connectAndInit(const bool fullReset) {
         return false;
     }
 
-    delay(1200);
+    pumpUi(1200);
 
     while (SerialBT.available()) SerialBT.read();
 
@@ -110,7 +121,7 @@ bool connectAndInit(const bool fullReset) {
             Serial.println("ATZ failed");
             return false;
         }
-        delay(1200);
+        pumpUi(1200);
     }
 
     const char* atCommands[] = {
@@ -130,7 +141,7 @@ bool connectAndInit(const bool fullReset) {
             Serial.print(cmd);
             return false;
         }
-        delay(200);
+        pumpUi(200);
     }
     return true;
 }
