@@ -65,3 +65,19 @@ LVGL renders through TFT_eSPI using the CYD display setup in `include/User_Setup
 Readings that are not implemented yet remain blank in the UI until their PIDs are added.
 
 ⸻
+
+Serial Monitor Example (oil temperature only)
+
+`examples/oil_temp_serial` is a standalone PlatformIO project (no display, no LVGL) that
+connects to the ELM327 over Bluetooth Classic, queries the BMW oil temperature PID
+(`2C100458`, with a standard `015C` fallback) and prints the result to the Serial Monitor:
+
+```bash
+cd examples/oil_temp_serial
+pio run -t upload -t monitor
+```
+
+Set your adapter MAC address and PIN in `examples/oil_temp_serial/src/main.cpp`
+(`USER CONFIG` section). Details and troubleshooting: `examples/oil_temp_serial/README.md`.
+
+⸻
