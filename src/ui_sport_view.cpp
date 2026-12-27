@@ -121,7 +121,7 @@ static void setMetric(lv_obj_t* label,
 static void createHeader(lv_obj_t* parent) {
     for (int i = 0; i < 3; ++i) {
         rpmLeds[i] = lv_obj_create(parent);
-        lv_obj_set_pos(rpmLeds[i], 19 + i * 15, 17);
+        lv_obj_set_pos(rpmLeds[i], 15 + i * 15, 17);
         lv_obj_set_size(rpmLeds[i], 9, 9);
         lv_obj_set_style_radius(rpmLeds[i], LV_RADIUS_CIRCLE, 0);
         lv_obj_set_style_border_width(rpmLeds[i], 0, 0);
@@ -136,8 +136,8 @@ static void createHeader(lv_obj_t* parent) {
     }
 
     lv_obj_t* banner = lv_obj_create(parent);
-    lv_obj_set_pos(banner, 70, 5);
-    lv_obj_set_size(banner, 180, 34);
+    lv_obj_set_pos(banner, 60, 5);
+    lv_obj_set_size(banner, 200, 34);
     lv_obj_set_style_bg_color(banner, lv_color_hex(COL_SHIFT), 0);
     lv_obj_set_style_bg_opa(banner, LV_OPA_COVER, 0);
     lv_obj_set_style_border_width(banner, 0, 0);
