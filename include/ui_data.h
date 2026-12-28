@@ -18,10 +18,13 @@ struct UiData {
     UiReading coolantTempC;
     UiReading oilTempC;
     UiReading boostBar;
+    UiReading boostActualHpa;
+    UiReading boostExpectedHpa;
     UiReading intakeTempC;
-    UiReading dpfPressureHpa;
-    UiReading oilPressureBar;
-    UiReading railPressureBar;
+    UiReading dpfRegenKm;
+    UiReading commonRailActualBar;
+    UiReading commonRailExpectedBar;
+    UiReading fuelPumpFlowLph;
     UiReading rpm;
 
     UiData()

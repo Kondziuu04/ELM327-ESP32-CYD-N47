@@ -24,9 +24,12 @@ void invalidateVehicleReadings() {
     uiData.oilTempC = {};
     uiData.intakeTempC = {};
     uiData.boostBar = {};
-    uiData.dpfPressureHpa = {};
-    uiData.oilPressureBar = {};
-    uiData.railPressureBar = {};
+    uiData.boostActualHpa = {};
+    uiData.boostExpectedHpa = {};
+    uiData.dpfRegenKm = {};
+    uiData.commonRailActualBar = {};
+    uiData.commonRailExpectedBar = {};
+    uiData.fuelPumpFlowLph = {};
     uiData.rpm = {};
     uiData.vehicleVoltage = {};
 }
@@ -60,10 +63,13 @@ void readBoost(uint32_t now) {
     const float map = parseMAP(cleanResp(readELM327()));
     sendOBDCommand("0133");
     const float barometricPressure = parseBARO(cleanResp(readELM327()));
-    const float boost = (map - barometricPressure) / 100.0f;
+    const float boostHpa = (map - barometricPressure) * 10.0f;
     uiData.boostBar = map > 0.0f && barometricPressure > 0.0f &&
-                   boost >= 0.0f && boost <= 10.0f
-        ? UiReading{boost, true}
+                   boostHpa >= 0.0f && boostHpa <= 10000.0f
+        ? UiReading{boostHpa / 1000.0f, true}
+        : UiReading{};
+    uiData.boostActualHpa = uiData.boostBar.valid
+        ? UiReading{uiData.boostBar.value * 1000.0f, true}
         : UiReading{};
 }
 
