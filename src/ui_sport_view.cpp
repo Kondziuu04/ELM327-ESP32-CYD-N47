@@ -247,25 +247,31 @@ void uiSportViewCreate(lv_obj_t* parent) {
 
 static void updateShiftIndicator(uint16_t rpm,
                                  bool rpmValid,
+                                 const UiReading& gear,
                                  uint16_t shiftDownRpm,
                                  uint16_t shiftUpRpm) {
     if (!shiftLabel) return;
 
-    if (!rpmValid) {
+    if (!gear.valid || gear.value < 0.0f || gear.value > 9.0f) {
         lv_label_set_text(shiftLabel, "SHIFT --");
         setRpmLevel(0);
         return;
     }
 
-    if (shiftUpRpm <= shiftDownRpm) {
-        lv_label_set_text(shiftLabel, "HOLD");
+    const unsigned actualGear = static_cast<unsigned>(gear.value);
+    char text[24];
+    if (!rpmValid || shiftUpRpm <= shiftDownRpm) {
+        std::snprintf(text, sizeof(text), "HOLD: %u", actualGear);
     } else if (rpm >= shiftUpRpm) {
-        lv_label_set_text(shiftLabel, "SHIFT UP");
-    } else if (rpm <= shiftDownRpm) {
-        lv_label_set_text(shiftLabel, "SHIFT DOWN");
+        std::snprintf(text, sizeof(text), "SHIFT UP %u->%u",
+                      actualGear, actualGear + 1U);
+    } else if (rpm <= shiftDownRpm && actualGear > 1) {
+        std::snprintf(text, sizeof(text), "SHIFT DOWN %u->%u",
+                      actualGear, actualGear - 1U);
     } else {
-        lv_label_set_text(shiftLabel, "HOLD");
+        std::snprintf(text, sizeof(text), "HOLD: %u", actualGear);
     }
+    lv_label_set_text(shiftLabel, text);
 
     int ledLevel = shiftUpRpm == 0
         ? 0
@@ -314,6 +320,7 @@ void uiSportViewUpdate(const UiData& data,
     updateShiftIndicator(
         rpm,
         data.elmConnected && data.rpm.valid,
+        data.actualGear,
         thresholds.downRpm,
         thresholds.upRpm);
 }

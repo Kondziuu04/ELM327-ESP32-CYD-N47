@@ -132,15 +132,9 @@ void uiEngineViewUpdate(const UiData& data) {
                "%.0f %s", "°C", 85.0f, 105.0f);
     setReading(lblOil, data.oilTempC, data.elmConnected,
                "%.0f %s", "°C", 90.0f, 125.0f);
-    const UiReading boostActualBar = data.boostActualHpa.valid
-        ? UiReading{data.boostActualHpa.value / 1000.0f, true}
-        : UiReading{};
-    const UiReading boostExpectedBar = data.boostExpectedHpa.valid
-        ? UiReading{data.boostExpectedHpa.value / 1000.0f, true}
-        : UiReading{};
-    setReading(lblBoost, boostActualBar, data.elmConnected,
+    setReading(lblBoost, data.boostBar, data.elmConnected,
                "%.1f %s", "bar", 0.6f, 1.2f);
-    setReading(lblBoostExpected, boostExpectedBar, data.elmConnected,
+    setReading(lblBoostExpected, data.boostExpectedBar, data.elmConnected,
                "%.1f %s", "bar", 0.8f, 1.5f);
     setReading(lblIntakeTemp, data.intakeTempC, data.elmConnected,
                "%.0f %s", "°C", 30.0f, 55.0f);

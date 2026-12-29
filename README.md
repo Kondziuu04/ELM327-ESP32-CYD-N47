@@ -18,9 +18,15 @@ Displayed parameters include:
 
 	•	Engine coolant temperature
 	•	Engine oil temperature
-	•	Manifold absolute pressure (boost estimation)
+	•	Intake temperature and actual/expected boost pressure
+	•	DPF remaining distance, actual/expected common-rail pressure, and fuel-pump flow
+	•	Engine RPM and current gear with shift guidance
 	•	Vehicle battery voltage
-	•	ELM327 connection status and a placeholder ESP32 battery percentage
+	•	ELM327 connection status, estimated CPU usage, and a placeholder ESP32 battery percentage
+
+Engine RPM is also printed to the serial monitor for verification. The CPU percentage
+estimates foreground application-loop activity; it is not a system-wide measurement
+of both ESP32 cores.
 
 ⸻
 

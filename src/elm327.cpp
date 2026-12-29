@@ -2,6 +2,7 @@
 #include <BluetoothSerial.h>
 #include "esp_bt_main.h"
 #include "esp_gap_bt_api.h"
+#include "cpu_load.h"
 #include "ui_view.h"
 
 static BluetoothSerial SerialBT;
@@ -11,7 +12,7 @@ static void pumpUi(uint32_t durationMs) {
     const uint32_t t0 = millis();
     while (millis() - t0 < durationMs) {
         uiViewLoop();
-        delay(2);
+        cpuLoadDelay(2);
     }
 }
 
@@ -54,7 +55,7 @@ String readELM327(uint32_t timeoutMs) {
             resp += c;
         }
         uiViewLoop();
-        delay(2);
+        cpuLoadDelay(2);
     }
     return resp;
 }
@@ -94,8 +95,10 @@ bool connectAndInit(const bool fullReset) {
 
     while ((millis() - t0) < CONNECT_TIMEOUT_MS) {
         Serial.println("Try to connect...");
-        if (SerialBT.connect(elmMAC)) {
-            connected = true;
+        cpuLoadBeginWait();
+        connected = SerialBT.connect(elmMAC);
+        cpuLoadEndWait();
+        if (connected) {
             Serial.println("Connect!!!");
             break;
         }

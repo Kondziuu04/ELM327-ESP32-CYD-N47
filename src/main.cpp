@@ -2,13 +2,18 @@
 
 #include "config.h"
 #include "elm327.h"
+#include "bmw_pids.h"
+#include "cpu_load.h"
 #include "obd_parser.h"
 #include "ui_view.h"
+
+#include <cstdio>
 
 namespace {
 
 constexpr uint32_t CONNECTION_RETRY_INTERVAL = 10000;
 constexpr uint8_t ESP_BATTERY_PLACEHOLDER_PERCENT = 75;
+constexpr uint32_t BMW_PID_UPDATE_INTERVAL = 100;
 
 UiData uiData;
 bool elmInitialized = false;
@@ -18,20 +23,71 @@ uint32_t lastUiUpdate = 0;
 uint32_t lastTempUpdate = 0;
 uint32_t lastBoostUpdate = 0;
 uint32_t lastVoltageUpdate = 0;
+uint32_t lastBmwPidUpdate = 0;
+uint8_t nextBmwPid = 0;
 
 void invalidateVehicleReadings() {
     uiData.coolantTempC = {};
     uiData.oilTempC = {};
     uiData.intakeTempC = {};
     uiData.boostBar = {};
-    uiData.boostActualHpa = {};
-    uiData.boostExpectedHpa = {};
+    uiData.boostExpectedBar = {};
     uiData.dpfRegenKm = {};
     uiData.commonRailActualBar = {};
     uiData.commonRailExpectedBar = {};
     uiData.fuelPumpFlowLph = {};
+    uiData.actualGear = {};
     uiData.rpm = {};
     uiData.vehicleVoltage = {};
+}
+
+void invalidateBmwOnlyReadings() {
+    uiData.intakeTempC = {};
+    uiData.boostExpectedBar = {};
+    uiData.dpfRegenKm = {};
+    uiData.commonRailActualBar = {};
+    uiData.commonRailExpectedBar = {};
+    uiData.fuelPumpFlowLph = {};
+    uiData.actualGear = {};
+    uiData.rpm = {};
+}
+
+void applyBmwPidReading(uint8_t index, const BmwPidReading& reading) {
+    const UiReading value = reading.valid
+        ? UiReading{reading.value, true}
+        : UiReading{};
+
+    switch (index) {
+        case BMW_PID_DPF_REMAINING_DISTANCE:
+            uiData.dpfRegenKm = value;
+            break;
+        case BMW_PID_RAIL_PRESSURE_ACTUAL:
+            uiData.commonRailActualBar = value;
+            break;
+        case BMW_PID_RAIL_PRESSURE_EXPECTED:
+            uiData.commonRailExpectedBar = value;
+            break;
+        case BMW_PID_BOOST_PRESSURE_ACTUAL:
+            uiData.boostBar = value;
+            break;
+        case BMW_PID_BOOST_PRESSURE_EXPECTED:
+            uiData.boostExpectedBar = value;
+            break;
+        case BMW_PID_FUEL_PUMP_RATE:
+            uiData.fuelPumpFlowLph = value;
+            break;
+        case BMW_PID_ACTUAL_GEAR:
+            uiData.actualGear = value;
+            break;
+        case BMW_PID_INTAKE_TEMPERATURE:
+            uiData.intakeTempC = value;
+            break;
+        case BMW_PID_ENGINE_RPM:
+            uiData.rpm = value;
+            break;
+        default:
+            break;
+    }
 }
 
 void readTemperatures(uint32_t now) {
@@ -91,9 +147,44 @@ void readBoost(uint32_t now) {
                    boostHpa >= 0.0f && boostHpa <= 10000.0f
         ? UiReading{boostHpa / 1000.0f, true}
         : UiReading{};
-    uiData.boostActualHpa = uiData.boostBar.valid
-        ? UiReading{uiData.boostBar.value * 1000.0f, true}
-        : UiReading{};
+}
+
+void readBmwPid(uint32_t now) {
+    if (!isBMW) {
+        invalidateBmwOnlyReadings();
+        return;
+    }
+    if (now - lastBmwPidUpdate < BMW_PID_UPDATE_INTERVAL) {
+        return;
+    }
+    lastBmwPidUpdate = now;
+
+    const BmwPid& pid = BMW_PIDS[nextBmwPid];
+    char command[11];
+    std::snprintf(command, sizeof(command), "2C%s", pid.identifier);
+    sendOBDCommand(command);
+    const BmwPidReading reading = parseBmwPid(pid, readELM327());
+    applyBmwPidReading(nextBmwPid, reading);
+
+    if (nextBmwPid == BMW_PID_ENGINE_RPM) {
+        Serial.print("[RPM] ");
+        if (reading.valid) {
+            Serial.print(reading.value, pid.displayPrecision);
+            Serial.print(" rpm | raw=0x");
+            Serial.print(reading.rawValue, HEX);
+        } else {
+            Serial.print("--- (");
+            Serial.print(reading.note);
+            Serial.print(')');
+        }
+        Serial.print(" | response: ");
+        Serial.println(reading.response.length() > 0
+                           ? reading.response
+                           : String("<empty>"));
+    }
+
+    nextBmwPid =
+        static_cast<uint8_t>((nextBmwPid + 1U) % BMW_PID_COUNT);
 }
 
 void readVehicleVoltage(uint32_t now) {
@@ -120,6 +211,7 @@ void setup() {
 }
 
 void loop() {
+    cpuLoadBeginIteration();
     uint32_t now = millis();
     bool connected = elmIsConnected();
 
@@ -139,18 +231,24 @@ void loop() {
     uiData.elmConnected = connected;
     if (connected && elmInitialized) {
         readTemperatures(now);
-        readBoost(now);
+        if (isBMW) {
+            readBmwPid(now);
+        } else {
+            invalidateBmwOnlyReadings();
+            readBoost(now);
+        }
         readVehicleVoltage(now);
     } else {
         invalidateVehicleReadings();
     }
 
     now = millis();
+    uiViewLoop();
+    cpuLoadDelay(5);
+    uiData.cpuUsagePercent = cpuLoadEndIteration();
+
     if (now - lastUiUpdate >= UI_UPDATE_INTERVAL) {
         lastUiUpdate = now;
         uiViewSetData(uiData);
     }
-
-    uiViewLoop();
-    delay(5);
 }
