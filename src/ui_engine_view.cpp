@@ -1,5 +1,6 @@
 #include "ui_engine_view.h"
 #include "ui_theme.h"
+#include "ui_icons.h"
 #include <cmath>
 #include <cstdio>
 
@@ -19,6 +20,14 @@ static lv_obj_t* lblCommonRailActual = nullptr;
 static lv_obj_t* lblCommonRailExpected = nullptr;
 static lv_obj_t* lblFuelPumpFlow = nullptr;
 static lv_obj_t* readingList = nullptr;
+
+static lv_obj_t* createIcon(lv_obj_t* parent, const lv_img_dsc_t* source) {
+    lv_obj_t* icon = lv_img_create(parent);
+    lv_img_set_src(icon, source);
+    lv_obj_set_style_img_recolor(icon, lv_color_hex(COL_DIM), 0);
+    lv_obj_set_style_img_recolor_opa(icon, LV_OPA_COVER, 0);
+    return icon;
+}
 
 static uint32_t readingColor(const UiReading& reading,
                              bool connected,
@@ -71,6 +80,7 @@ static lv_obj_t* createCard(lv_obj_t* parent,
                             int y,
                             const char* title,
                             const char* initialValue,
+                            const lv_img_dsc_t* iconSource,
                             lv_obj_t** outValue) {
     lv_obj_t* card = lv_obj_create(parent);
 
@@ -87,9 +97,12 @@ static lv_obj_t* createCard(lv_obj_t* parent,
     lv_obj_t* titleLabel = lv_label_create(card);
     lv_label_set_text(titleLabel, title);
     lv_obj_set_style_text_color(titleLabel, lv_color_hex(COL_DIM), 0);
-    lv_obj_set_width(titleLabel, 190);
+    lv_obj_set_width(titleLabel, 164);
     lv_label_set_long_mode(titleLabel, LV_LABEL_LONG_DOT);
-    lv_obj_align(titleLabel, LV_ALIGN_LEFT_MID, 8, 0);
+    lv_obj_align(titleLabel, LV_ALIGN_LEFT_MID, 30, 0);
+
+    lv_obj_t* icon = createIcon(card, iconSource);
+    lv_obj_align(icon, LV_ALIGN_LEFT_MID, 4, 0);
 
     lv_obj_t* valueLabel = lv_label_create(card);
     lv_label_set_text(valueLabel, initialValue);
@@ -116,15 +129,24 @@ void uiEngineViewCreate(lv_obj_t* parent) {
 
     constexpr int CARD_GAP = 6;
     constexpr int CARD_STEP = 46 + CARD_GAP;
-    createCard(readingList, 4 + CARD_STEP * 0, "COOLANT", "-- °C", &lblCoolant);
-    createCard(readingList, 4 + CARD_STEP * 1, "OIL TEMP", "-- °C", &lblOil);
-    createCard(readingList, 4 + CARD_STEP * 2, "INTAKE TEMP", "-- °C", &lblIntakeTemp);
-    createCard(readingList, 4 + CARD_STEP * 3, "BOOST ACTUAL", "-- bar", &lblBoost);
-    createCard(readingList, 4 + CARD_STEP * 4, "BOOST EXPECTED", "-- bar", &lblBoostExpected);
-    createCard(readingList, 4 + CARD_STEP * 5, "DPF TO REGEN", "-- km", &lblDpfRegen);
-    createCard(readingList, 4 + CARD_STEP * 6, "COMMON RAIL ACTUAL", "-- bar", &lblCommonRailActual);
-    createCard(readingList, 4 + CARD_STEP * 7, "COMMON RAIL EXPECTED", "-- bar", &lblCommonRailExpected);
-    createCard(readingList, 4 + CARD_STEP * 8, "FUEL PUMP PRESSURE", "-- l/h", &lblFuelPumpFlow);
+    createCard(readingList, 4 + CARD_STEP * 0, "COOLANT", "-- °C",
+               &uiIconCoolant, &lblCoolant);
+    createCard(readingList, 4 + CARD_STEP * 1, "OIL TEMP", "-- °C",
+               &uiIconOil, &lblOil);
+    createCard(readingList, 4 + CARD_STEP * 2, "INTAKE TEMP", "-- °C",
+               &uiIconIntake, &lblIntakeTemp);
+    createCard(readingList, 4 + CARD_STEP * 3, "BOOST ACTUAL", "-- bar",
+               &uiIconBoost, &lblBoost);
+    createCard(readingList, 4 + CARD_STEP * 4, "BOOST EXPECTED", "-- bar",
+               &uiIconBoost, &lblBoostExpected);
+    createCard(readingList, 4 + CARD_STEP * 5, "DPF TO REGEN", "-- km",
+               &uiIconDpf, &lblDpfRegen);
+    createCard(readingList, 4 + CARD_STEP * 6, "COMMON RAIL ACTUAL", "-- bar",
+               &uiIconCommonRail, &lblCommonRailActual);
+    createCard(readingList, 4 + CARD_STEP * 7, "COMMON RAIL EXPECTED", "-- bar",
+               &uiIconCommonRail, &lblCommonRailExpected);
+    createCard(readingList, 4 + CARD_STEP * 8, "FUEL PUMP PRESSURE", "-- l/h",
+               &uiIconFuel, &lblFuelPumpFlow);
 }
 
 void uiEngineViewUpdate(const UiData& data) {

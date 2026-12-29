@@ -11,7 +11,6 @@ struct UiReading {
 };
 
 struct UiData {
-    uint8_t batteryPercent;
     uint8_t cpuUsagePercent;
     bool elmConnected;
 
@@ -29,7 +28,6 @@ struct UiData {
     UiReading rpm;
 
     UiData()
-        : batteryPercent(100),
-          cpuUsagePercent(0),
+        : cpuUsagePercent(0),
           elmConnected(false) {}
 };

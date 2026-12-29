@@ -12,7 +12,6 @@
 namespace {
 
 constexpr uint32_t CONNECTION_RETRY_INTERVAL = 10000;
-constexpr uint8_t ESP_BATTERY_PLACEHOLDER_PERCENT = 75;
 constexpr uint32_t BMW_PID_UPDATE_INTERVAL = 100;
 
 UiData uiData;
@@ -204,7 +203,6 @@ void readVehicleVoltage(uint32_t now) {
 
 void setup() {
     Serial.begin(115200);
-    uiData.batteryPercent = ESP_BATTERY_PLACEHOLDER_PERCENT;
     uiViewInit();
     uiViewLoop();
     elmBegin();

@@ -1,5 +1,6 @@
 #include "ui_sport_view.h"
 #include "ui_theme.h"
+#include "ui_icons.h"
 #include <cstdio>
 
 using namespace ui_theme;
@@ -21,6 +22,15 @@ static lv_obj_t* boostGauge = nullptr;
 static lv_obj_t* intakeGauge = nullptr;
 
 static lv_obj_t* rpmLeds[LED_COUNT] = {};
+
+static lv_obj_t* createIcon(lv_obj_t* parent,
+                            const lv_img_dsc_t* source) {
+    lv_obj_t* icon = lv_img_create(parent);
+    lv_img_set_src(icon, source);
+    lv_obj_set_style_img_recolor(icon, lv_color_hex(COL_DIM), 0);
+    lv_obj_set_style_img_recolor_opa(icon, LV_OPA_COVER, 0);
+    return icon;
+}
 
 static int toPercent(float value, float minValue, float maxValue) {
     if (value <= minValue) return 0;
@@ -171,6 +181,7 @@ static void createMetric(lv_obj_t* parent,
                          int y,
                          int width,
                          const char* title,
+                         const lv_img_dsc_t* iconSource,
                          const char* initialValue,
                          lv_obj_t** outLabel,
                          lv_obj_t** outGauge) {
@@ -182,7 +193,7 @@ static void createMetric(lv_obj_t* parent,
     lv_obj_set_style_pad_all(section, 0, 0);
     lv_obj_clear_flag(section, LV_OBJ_FLAG_SCROLLABLE);
 
-    createLabel(
+    lv_obj_t* titleLabel = createLabel(
         section,
         title,
         LV_ALIGN_TOP_MID,
@@ -190,6 +201,8 @@ static void createMetric(lv_obj_t* parent,
         5,
         COL_DIM,
         &lv_font_montserrat_14);
+    lv_obj_t* icon = createIcon(section, iconSource);
+    lv_obj_align_to(icon, titleLabel, LV_ALIGN_OUT_LEFT_MID, -4, 0);
 
     *outLabel = createLabel(
         section,
@@ -211,19 +224,19 @@ void uiSportViewCreate(lv_obj_t* parent) {
     createHeader(parent);
 
     createMetric(parent, 0, 49, 159,
-                 "COOLANT TEMP", "-- °C",
+                 "COOLANT TEMP", &uiIconCoolant, "-- °C",
                  &coolantLabel, &coolantGauge);
 
     createMetric(parent, 161, 49, 159,
-                 "OIL TEMP", "-- °C",
+                 "OIL TEMP", &uiIconOil, "-- °C",
                  &oilLabel, &oilGauge);
 
     createMetric(parent, 0, 132, 159,
-                 "BOOST", "-- bar",
+                 "BOOST", &uiIconBoost, "-- bar",
                  &boostLabel, &boostGauge);
 
     createMetric(parent, 161, 132, 159,
-                 "INTAKE TEMP", "-- °C",
+                 "INTAKE TEMP", &uiIconIntake, "-- °C",
                  &intakeLabel, &intakeGauge);
 
     lv_obj_t* verticalDivider = lv_obj_create(parent);
