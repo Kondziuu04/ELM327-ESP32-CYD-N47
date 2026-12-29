@@ -47,10 +47,33 @@ void readTemperatures(uint32_t now) {
         : UiReading{};
 
     sendOBDCommand(isBMW ? "2C100458" : "015C");
-    const float oil = parseOilTemp(cleanResp(readELM327()));
+    const String oilResponse = readELM327();
+    const float oil = parseOilTemp(oilResponse);
     uiData.oilTempC = oil >= -40.0f && oil <= 200.0f
         ? UiReading{oil, true}
         : UiReading{};
+    if (!uiData.oilTempC.valid) {
+        String diagnosticResponse = oilResponse;
+        diagnosticResponse.replace("\r", " ");
+        diagnosticResponse.replace("\n", " ");
+        diagnosticResponse.replace(">", " ");
+        diagnosticResponse.trim();
+        const bool responseTruncated = diagnosticResponse.length() > 160;
+        if (responseTruncated) {
+            diagnosticResponse = diagnosticResponse.substring(0, 160);
+        }
+        Serial.print("[OIL] invalid; raw=\"");
+        Serial.print(diagnosticResponse);
+        if (responseTruncated) {
+            Serial.print("...");
+        }
+        Serial.print("\" reason=");
+        if (oil > 200.0f) {
+            Serial.println("parsed value exceeds UI range (-40..200 C)");
+        } else {
+            Serial.println(oilTempParseDiagnostic());
+        }
+    }
 }
 
 void readBoost(uint32_t now) {
